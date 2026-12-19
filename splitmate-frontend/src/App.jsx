@@ -1,41 +1,50 @@
+import { NavLink, Route, Routes } from 'react-router-dom'
+import DashboardPage from './pages/DashboardPage.jsx'
+import GroupsPage from './pages/GroupsPage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import NotFoundPage from './pages/NotFoundPage.jsx'
+
 function App() {
+  const navLinkClass = ({ isActive }) =>
+    `px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+      isActive
+        ? 'bg-emerald-50 text-emerald-700'
+        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+    }`
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center p-6">
-      <div className="w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-sm p-8">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="h-10 w-10 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center text-lg">
-            S
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <header className="bg-white border-b border-slate-200">
+        <div className="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="h-8 w-8 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center text-sm">
+              S
+            </div>
+            <span className="font-bold text-lg tracking-tight">SplitMate</span>
           </div>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">SplitMate</h1>
-            <p className="text-sm text-slate-500">Expense Sharing Web Application</p>
-          </div>
-        </div>
 
-        <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 mb-6">
-          <p className="text-sm font-semibold text-emerald-800">
-            US-01 Setup Complete
-          </p>
-          <p className="text-sm text-emerald-700 mt-1">
-            React, Vite, and Tailwind CSS are up and running.
-          </p>
+          <nav className="flex items-center gap-2">
+            <NavLink to="/" end className={navLinkClass}>
+              Dashboard
+            </NavLink>
+            <NavLink to="/groups" className={navLinkClass}>
+              Groups
+            </NavLink>
+            <NavLink to="/login" className={navLinkClass}>
+              Login
+            </NavLink>
+          </nav>
         </div>
+      </header>
 
-        <ul className="space-y-2 text-sm text-slate-600">
-          <li className="flex items-center justify-between py-1.5 border-b border-slate-100">
-            <span>Frontend</span>
-            <span className="font-medium text-slate-900">React + Vite + Tailwind CSS</span>
-          </li>
-          <li className="flex items-center justify-between py-1.5 border-b border-slate-100">
-            <span>Backend</span>
-            <span className="font-medium text-slate-900">Spring Boot 3.4 + Java 21</span>
-          </li>
-          <li className="flex items-center justify-between py-1.5">
-            <span>Database</span>
-            <span className="font-medium text-slate-900">PostgreSQL 17 (US-03)</span>
-          </li>
-        </ul>
-      </div>
+      <main className="max-w-5xl mx-auto px-6 py-8">
+        <Routes>
+          <Route path="/" element={<DashboardPage />} />
+          <Route path="/groups" element={<GroupsPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </main>
     </div>
   )
 }

@@ -564,7 +564,7 @@ JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home /opt/ho
 
     <div class="footer">
       <span>SplitMate Full-Stack Learning Notes &bull; Updated after every user story</span>
-      <span>US-01 &bull; Backend Summary &bull; Page 1 of 2</span>
+      <span>US-01 &bull; Backend Summary &bull; Page 1 of 4</span>
     </div>
   </section>
 
@@ -751,14 +751,346 @@ npm run dev
         <tr>
           <td><strong>US-01</strong></td>
           <td>Initialize SplitMate Project</td>
-          <td>Build + Lint OK</td>
-          <td>Test + JAR OK</td>
-          <td>Run locally</td>
-          <td><strong>IN PROGRESS</strong></td>
+          <td>Done</td>
+          <td>Done</td>
+          <td>Done</td>
+          <td><strong>COMPLETED</strong></td>
         </tr>
         <tr>
           <td><strong>US-02–30</strong></td>
-          <td>Architecture, DB, Auth, Groups, Expenses, Balances, Settlements, Tests, Deploy</td>
+          <td>See latest tracker on the final page</td>
+          <td>&mdash;</td>
+          <td>&mdash;</td>
+          <td>&mdash;</td>
+          <td><strong>IN PROGRESS</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout-green">
+      <strong>US-01 &rarr; US-02 Transition:</strong> US-01 is pushed on <code>feature/us-01-project-setup</code> and merged into <code>dev</code>. Pages 3&ndash;4 cover <strong>US-02: Application Architecture</strong>.
+    </div>
+
+    <div class="footer">
+      <span>SplitMate Full-Stack Learning Notes &bull; Source: <code>docs/splitmate-notes.html</code></span>
+      <span>US-01 &bull; Frontend Summary &bull; Page 2 of 4</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 3: US-02 BACKEND ARCHITECTURE ==================== -->
+  <section class="page">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">S</div>
+        <div>
+          <div class="brand-title">SplitMate — US-02: Backend Layered Architecture</div>
+          <div class="brand-sub">Package Structure &amp; Design Patterns &bull; Controller &rarr; Service &rarr; Repository &rarr; Entity &rarr; PostgreSQL</div>
+        </div>
+      </div>
+      <div class="badge">US-02 &bull; BACKEND</div>
+    </div>
+
+    <div class="summary-strip">
+      <strong>US-02 Backend Goal:</strong> Organize <code>com.splitmate</code> into clean, single-responsibility packages so every future feature (database entities, REST APIs, JWT security, exception handling, split math) follows enterprise Spring Boot layering.
+      <div class="pill-row">
+        <span class="pill pill-green">Layered Architecture</span>
+        <span class="pill pill-green">Constructor Injection</span>
+        <span class="pill pill-green">DTO Pattern</span>
+        <span class="pill pill-green">9 Packages Created</span>
+        <span class="pill">Branch: feature/us-02-architecture</span>
+      </div>
+    </div>
+
+    <h2>1. Backend Package Structure</h2>
+    <div class="two-col">
+      <div class="box">
+        <div class="box-title">com.splitmate Packages</div>
+<pre>src/main/java/com/splitmate/
+├── SplitMateApplication.java
+├── config/       (CORS, app beans)
+├── controller/   (REST endpoints)
+├── service/      (business logic)
+├── repository/   (JPA interfaces)
+├── entity/       (DB table models)
+├── dto/          (API request/response)
+├── exception/    (global error handler)
+├── security/     (JWT + Spring Security)
+└── util/         (money &amp; rounding helpers)</pre>
+      </div>
+      <div class="box">
+        <div class="box-title">Core Architecture Rules</div>
+        <ul class="clean" style="margin-top:0;">
+          <li><strong>Thin Controllers:</strong> No SQL or business math in controllers; only HTTP mapping, validation, and calling services.</li>
+          <li><strong>DTOs Over Entities:</strong> Never return <code>@Entity</code> directly from endpoints (prevents leaking <code>passwordHash</code> or lazy-load errors).</li>
+          <li><strong>Constructor Injection:</strong> Use <code>private final</code> fields + constructors instead of field <code>@Autowired</code>.</li>
+          <li><strong>Transactions:</strong> Use <code>@Transactional</code> in services when saving multi-table changes (e.g. expense + splits).</li>
+          <li><strong>Money Safety:</strong> Always use <code>BigDecimal</code>, never <code>double</code> or <code>float</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>2. Package Responsibilities Reference</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 22%;">Package</th>
+          <th style="width: 42%;">Responsibility</th>
+          <th style="width: 36%;">Examples Coming in US-03+</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="file-path">controller/</td>
+          <td>Receives HTTP requests, validates <code>@RequestBody</code> with <code>@Valid</code>, returns <code>ResponseEntity&lt;DTO&gt;</code>.</td>
+          <td><code>HealthController</code> (US-04), <code>AuthController</code> (US-05)</td>
+        </tr>
+        <tr>
+          <td class="file-path">service/</td>
+          <td>Implements business rules, balance math, authorization checks, and transaction boundaries.</td>
+          <td><code>UserService</code>, <code>ExpenseService</code>, <code>BalanceService</code></td>
+        </tr>
+        <tr>
+          <td class="file-path">repository/</td>
+          <td>Interfaces extending <code>JpaRepository&lt;T, ID&gt;</code> for CRUD and custom SQL/JPQL queries.</td>
+          <td><code>UserRepository</code>, <code>GroupRepository</code></td>
+        </tr>
+        <tr>
+          <td class="file-path">entity/</td>
+          <td>Java classes annotated with <code>@Entity</code> mapping directly to PostgreSQL tables.</td>
+          <td><code>User</code>, <code>Group</code>, <code>Expense</code>, <code>ExpenseSplit</code></td>
+        </tr>
+        <tr>
+          <td class="file-path">dto/</td>
+          <td>Immutable data shapes defining the exact JSON contract between React and Spring Boot.</td>
+          <td><code>RegisterRequest</code>, <code>AuthResponse</code>, <code>BalanceDto</code></td>
+        </tr>
+        <tr>
+          <td class="file-path">exception/</td>
+          <td>Custom domain exceptions and <code>@RestControllerAdvice</code> returning consistent JSON errors.</td>
+          <td><code>ResourceNotFoundException</code>, <code>GlobalExceptionHandler</code></td>
+        </tr>
+        <tr>
+          <td class="file-path">security/</td>
+          <td>Stateless JWT token generation/validation, filter chain, and Spring Security config.</td>
+          <td><code>JwtService</code>, <code>JwtAuthFilter</code>, <code>SecurityConfig</code></td>
+        </tr>
+        <tr>
+          <td class="file-path">config/ &amp; util/</td>
+          <td>Cross-origin (CORS) configuration and pure helper functions (decimal rounding, debt math).</td>
+          <td><code>CorsConfig</code> (US-04), <code>SplitCalculator</code> (US-15)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>3. Request Flow Through Backend Layers</h2>
+    <div class="flow">
+      <div class="step"><strong>1. Client</strong>Sends JSON via Axios<br/><code>POST /api/expenses</code></div>
+      <div class="arrow">&rarr;</div>
+      <div class="step"><strong>2. Controller</strong>Validates <code>@Valid</code> DTO<br/>Delegates to Service</div>
+      <div class="arrow">&rarr;</div>
+      <div class="step"><strong>3. Service</strong>Runs split math &amp; rules<br/>Inside <code>@Transactional</code></div>
+      <div class="arrow">&rarr;</div>
+      <div class="step"><strong>4. Repository</strong>Translates to SQL<br/>via Spring Data JPA</div>
+      <div class="arrow">&rarr;</div>
+      <div class="step"><strong>5. PostgreSQL</strong>Persists rows &amp; returns<br/>saved <code>Entity</code> &rarr; <code>DTO</code></div>
+    </div>
+
+    <h2>4. Quick Interview Revision (Backend Architecture)</h2>
+    <div class="qa-grid">
+      <div class="qa">
+        <strong>Q1. Why separate Controller, Service, and Repository?</strong>
+        Separation of concerns: HTTP handling, business logic, and DB access can evolve and be unit-tested independently.
+      </div>
+      <div class="qa">
+        <strong>Q2. Why use DTOs instead of returning Entities?</strong>
+        Prevents exposing sensitive fields (like password hashes), avoids circular JSON serialization, and decouples DB schema from API contracts.
+      </div>
+      <div class="qa">
+        <strong>Q3. Why Constructor Injection over @Autowired fields?</strong>
+        Dependencies are <code>final</code>, non-null at object creation, easier to mock in plain JUnit tests, and expose circular dependencies fast.
+      </div>
+      <div class="qa">
+        <strong>Q4. What does @RestControllerAdvice solve?</strong>
+        Centralizes exception handling in one place so controllers stay clean and every error returns a consistent HTTP status + JSON body.
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Git Note:</strong> Empty Java packages contain <code>.gitkeep</code> placeholders so Git tracks the architecture now; they can be removed as soon as real classes are added to each package in US-03+.
+    </div>
+
+    <div class="footer">
+      <span>SplitMate Full-Stack Learning Notes &bull; Updated after every user story</span>
+      <span>US-02 &bull; Backend Architecture &bull; Page 3 of 4</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 4: US-02 FRONTEND ARCHITECTURE ==================== -->
+  <section class="page">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">S</div>
+        <div>
+          <div class="brand-title">SplitMate — US-02: Frontend Architecture &amp; Routing</div>
+          <div class="brand-sub">Folder Structure &amp; Client-Side Navigation &bull; React Router v7 &bull; SPA Routes</div>
+        </div>
+      </div>
+      <div class="badge">US-02 &bull; FRONTEND</div>
+    </div>
+
+    <div class="summary-strip">
+      <strong>US-02 Frontend Goal:</strong> Organize <code>splitmate-frontend/src/</code> into scalable feature folders, install <code>react-router-dom</code>, wire <code>BrowserRouter</code>, and create initial route-mapped pages (<code>/</code>, <code>/groups</code>, <code>/login</code>, <code>*</code>).
+      <div class="pill-row">
+        <span class="pill pill-green">react-router-dom</span>
+        <span class="pill pill-green">4 Initial Routes</span>
+        <span class="pill pill-green">7 Src Folders</span>
+        <span class="pill pill-green">oxlint 0 Errors</span>
+        <span class="pill pill-green">vite build 110ms</span>
+      </div>
+    </div>
+
+    <h2>1. Frontend Folder Structure</h2>
+    <div class="two-col">
+      <div class="box">
+        <div class="box-title">splitmate-frontend/src/ Tree</div>
+<pre>src/
+├── assets/        (images, SVG icons)
+├── components/    (reusable UI — US-04)
+├── context/       (AuthContext — US-06)
+├── hooks/         (custom React hooks)
+├── pages/
+│   ├── DashboardPage.jsx
+│   ├── GroupsPage.jsx
+│   ├── LoginPage.jsx
+│   └── NotFoundPage.jsx
+├── services/      (Axios API layer — US-04+)
+├── utils/         (formatters &amp; helpers)
+├── App.jsx        (nav + &lt;Routes&gt;)
+├── index.css
+└── main.jsx       (&lt;BrowserRouter&gt;)</pre>
+      </div>
+      <div class="box">
+        <div class="box-title">Client-Side Routing Concepts</div>
+        <ul class="clean" style="margin-top:0;">
+          <li><strong><code>&lt;BrowserRouter&gt;</code>:</strong> Wraps <code>&lt;App /&gt;</code> in <code>main.jsx</code> to sync UI with the browser URL using the HTML5 History API.</li>
+          <li><strong><code>&lt;Routes&gt;</code> &amp; <code>&lt;Route&gt;</code>:</strong> Matches the current URL path and renders the matching page component.</li>
+          <li><strong><code>&lt;NavLink&gt;</code>:</strong> Switches routes without reloading the page and exposes <code>isActive</code> to highlight the active tab.</li>
+          <li><strong>Fallback Route (<code>path="*"</code>):</strong> Catches unknown URLs cleanly with <code>NotFoundPage</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>2. Files Created &amp; Updated in US-02</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 30%;">File Path</th>
+          <th style="width: 40%;">What It Does</th>
+          <th style="width: 30%;">Key Detail</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="file-path">package.json</td>
+          <td>Added <code>react-router-dom</code> dependency for SPA routing.</td>
+          <td>5 packages added, 0 vulnerabilities</td>
+        </tr>
+        <tr>
+          <td class="file-path">src/main.jsx</td>
+          <td>Wraps root <code>&lt;App /&gt;</code> inside <code>&lt;BrowserRouter&gt;</code>.</td>
+          <td>Enables routing hooks app-wide</td>
+        </tr>
+        <tr>
+          <td class="file-path">src/App.jsx</td>
+          <td>Top SplitMate nav bar (<code>NavLink</code>) + <code>&lt;Routes&gt;</code> switchboard.</td>
+          <td>Maps <code>/</code>, <code>/groups</code>, <code>/login</code>, <code>*</code></td>
+        </tr>
+        <tr>
+          <td class="file-path">src/pages/DashboardPage.jsx</td>
+          <td>Placeholder view for balances &amp; overview (implemented in US-08).</td>
+          <td>Route: <code>/</code></td>
+        </tr>
+        <tr>
+          <td class="file-path">src/pages/GroupsPage.jsx</td>
+          <td>Placeholder view for expense groups (implemented in US-10).</td>
+          <td>Route: <code>/groups</code></td>
+        </tr>
+        <tr>
+          <td class="file-path">src/pages/LoginPage.jsx</td>
+          <td>Placeholder view for authentication (implemented in US-06).</td>
+          <td>Route: <code>/login</code></td>
+        </tr>
+        <tr>
+          <td class="file-path">src/pages/NotFoundPage.jsx</td>
+          <td>404 screen with a <code>&lt;Link to="/"&gt;</code> back to Dashboard.</td>
+          <td>Route: <code>*</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>3. How Navigation Works Without Page Reloads</h2>
+    <div class="flow">
+      <div class="step"><strong>1. User Clicks</strong><code>&lt;NavLink to="/groups"&gt;</code><br/>in top header</div>
+      <div class="arrow">&rarr;</div>
+      <div class="step"><strong>2. History API</strong>Updates URL to <code>/groups</code><br/>No server HTML fetch</div>
+      <div class="arrow">&rarr;</div>
+      <div class="step"><strong>3. &lt;Routes&gt;</strong>Matches <code>path="/groups"</code><br/>Unmounts old page</div>
+      <div class="arrow">&rarr;</div>
+      <div class="step"><strong>4. React Renders</strong><code>&lt;GroupsPage /&gt;</code><br/>Active link turns green</div>
+    </div>
+
+    <h2>4. Quick Interview Revision (Frontend Routing)</h2>
+    <div class="qa-grid">
+      <div class="qa">
+        <strong>Q1. &lt;Link&gt; vs. &lt;a href&gt; in React?</strong>
+        <code>&lt;a href&gt;</code> triggers a full browser reload and wipes React state; <code>&lt;Link&gt;</code> updates the URL in memory via React Router.
+      </div>
+      <div class="qa">
+        <strong>Q2. Link vs. NavLink?</strong>
+        <code>NavLink</code> is a <code>Link</code> that knows whether its route is currently active (<code>isActive</code>), ideal for nav menus.
+      </div>
+      <div class="qa">
+        <strong>Q3. Why separate pages/ from components/?</strong>
+        <code>pages/</code> represent full URL screens; <code>components/</code> are reusable building blocks (buttons, cards, modals) shared across pages.
+      </div>
+      <div class="qa">
+        <strong>Q4. Why keep API calls in services/ instead of components?</strong>
+        Keeps UI components clean and decoupled from Axios/HTTP details so endpoints and auth headers are managed in one place.
+      </div>
+    </div>
+
+    <h2>5. Project Progress Tracker (30 User Stories)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 12%;">Story ID</th>
+          <th style="width: 36%;">User Story</th>
+          <th style="width: 14%;">Frontend</th>
+          <th style="width: 14%;">Backend</th>
+          <th style="width: 12%;">Testing</th>
+          <th style="width: 12%;">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>US-01</strong></td>
+          <td>Initialize SplitMate Project</td>
+          <td>Done</td>
+          <td>Done</td>
+          <td>Done</td>
+          <td><strong>COMPLETED</strong></td>
+        </tr>
+        <tr>
+          <td><strong>US-02</strong></td>
+          <td>Configure Application Architecture</td>
+          <td>Done</td>
+          <td>Done</td>
+          <td>Done</td>
+          <td><strong>COMPLETED</strong></td>
+        </tr>
+        <tr>
+          <td><strong>US-03–30</strong></td>
+          <td>DB Design, Layout, Auth, Groups, Expenses, Balances, Settlements, Tests, Deploy</td>
           <td>NOT STARTED</td>
           <td>NOT STARTED</td>
           <td>NOT STARTED</td>
@@ -768,12 +1100,12 @@ npm run dev
     </table>
 
     <div class="callout-green">
-      <strong>Next Step &rarr; US-02: Configure Application Architecture</strong> &bull; Once you confirm US-01 runs on your machine, we will mark US-01 <strong>COMPLETED</strong>, create the layered backend packages (<code>controller/service/repository/entity/dto/config/exception/security/util</code>), set up React Router and frontend folders, and append US-02 pages to this PDF.
+      <strong>Next Step &rarr; US-03: Database Design and Configuration</strong> &bull; Start PostgreSQL 17, add <code>spring-boot-starter-data-jpa</code> + <code>postgresql</code>, design the 7-table ER schema (<code>users</code>, <code>groups</code>, <code>group_members</code>, <code>expenses</code>, <code>expense_splits</code>, <code>settlements</code>, <code>categories</code>), and configure datasource properties.
     </div>
 
     <div class="footer">
       <span>SplitMate Full-Stack Learning Notes &bull; Source: <code>docs/splitmate-notes.html</code></span>
-      <span>US-01 &bull; Frontend Summary &bull; Page 2 of 2</span>
+      <span>US-02 &bull; Frontend Architecture &bull; Page 4 of 4</span>
     </div>
   </section>
 
