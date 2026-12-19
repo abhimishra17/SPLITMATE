@@ -1,0 +1,19 @@
+# OS & IDE
+.DS_Store
+.idea/
+*.iml
+.vscode/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Backend (Maven / Java)
+splitmate-backend/target/
+*.log
+
+# Frontend (Node / Vite)
+splitmate-frontend/node_modules/
+splitmate-frontend/dist/
+splitmate-frontend/.vite/

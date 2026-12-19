@@ -1,0 +1,14 @@
+package com.splitmate;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class SplitMateApplicationTests {
+
+    @Test
+    void contextLoads() {
+    }
+
+}
+
