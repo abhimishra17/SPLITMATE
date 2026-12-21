@@ -9,6 +9,9 @@
 .env.*
 !.env.example
 
+# Local Learning Notes (keep locally, do not push to GitHub)
+docs/
+
 # Backend (Maven / Java)
 splitmate-backend/target/
 *.log
@@ -17,3 +20,4 @@ splitmate-backend/target/
 splitmate-frontend/node_modules/
 splitmate-frontend/dist/
 splitmate-frontend/.vite/
+
